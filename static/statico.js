@@ -47,6 +47,11 @@
     tutti('[aria-invalid]', f).forEach(function (x) { x.removeAttribute('aria-invalid'); });
     if (!val(f, 'nome')) err('nome', 'Scrivi il tuo nome.');
     if (f.elements.telefono && val(f, 'telefono').replace(/\D/g, '').length < 8) err('telefono', 'Scrivi un numero di telefono valido.');
+    var oggi = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    if (f.elements.mezzo && !val(f, 'mezzo')) err('mezzo', 'Scrivi che moto hai.');
+    if (f.elements.giorno && val(f, 'giorno') && val(f, 'giorno') < oggi) err('giorno', 'Scegli un giorno da oggi in poi.');
+    if (f.elements.dal && val(f, 'dal') < oggi) err('dal', 'Scegli un giorno da oggi in poi.');
+    if (f.elements.al && (!val(f, 'al') || val(f, 'al') < val(f, 'dal'))) err('al', 'Scegli il giorno di fine noleggio.');
     if (val(f, 'consegna') === 'spedizione' && val(f, 'indirizzo').length < 8) err('indirizzo', 'Per la spedizione serve l\'indirizzo completo.');
     if (primo) primo.focus();
     return !primo;
@@ -71,6 +76,16 @@
     modulo.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!controlla(modulo)) return;
+      var data = function (n) { return val(modulo, n).split('-').reverse().join('/'); };
+      if (tipo === 'officina' || tipo === 'noleggio') return manda([
+        'Buongiorno, sono ' + val(modulo, 'nome') + '.',
+        tipo === 'noleggio' ? 'Vorrei noleggiare: ' + val(modulo, 'cosa') + ', dal ' + data('dal') + ' al ' + data('al')
+          : 'Vorrei prenotare in officina: ' + val(modulo, 'lavoro'),
+        tipo === 'officina' && 'Mezzo: ' + val(modulo, 'mezzo'),
+        tipo === 'officina' && val(modulo, 'giorno') && 'Giorno preferito: ' + data('giorno'),
+        val(modulo, 'messaggio'),
+        'Il mio numero: ' + val(modulo, 'telefono')
+      ]);
       var mezzo = scelta ? scelta.t + (scelta.a ? ' ' + scelta.a : '') + ', ' + euro(scelta.p) : '';
       manda([
         'Buongiorno, sono ' + val(modulo, 'nome') + '.',
@@ -133,6 +148,7 @@
     var norma = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); };
     carte.forEach(function (c) { c._t = norma($('h3', c).textContent + ' ' + (c.dataset.marca || '')); });
     ['q', 'marca', 'tipo', 'max', 'ordine', 'categoria'].forEach(function (n) { if (q.get(n) && form.elements[n]) form.elements[n].value = q.get(n); });
+    var linguette = $('.schede'), campo = linguette ? linguette.dataset.campo : 'categoria';
     var applica = function (salva) {
       var v = function (n) { return form.elements[n] ? form.elements[n].value : ''; };
       var parole = v('q').trim().split(/\s+/).map(norma).filter(Boolean), max = Number(v('max')), n = 0, o = v('ordine');
@@ -147,8 +163,12 @@
         .forEach(function (c) { griglia.appendChild(c); });
       nota.textContent = n === 1 ? '1 risultato' : n + ' risultati';
       nulla.hidden = n > 0;
+      var sola = v(campo) && !v('q') && !v('marca') && !max;
+      $('p', nulla).textContent = sola ? 'Per la sezione ' + v(campo) + ' scrivici cosa cerchi: ti diciamo disponibilità e prezzo.'
+        : 'Nessun risultato con questi filtri. Scrivici: ti diciamo disponibilità e prezzo.';
+      $('#chiedi').href = 'https://wa.me/' + S.wa + '?text=' + encodeURIComponent('Buongiorno, cerco: ' + (v('q') || v(campo) || 'un mezzo') + (campo === 'categoria' ? '. La mia moto è: ' : '.'));
       tutti('.schede a').forEach(function (a) {
-        if ((new URL(a.href).searchParams.get('categoria') || '') === v('categoria')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        if ((new URL(a.href).searchParams.get(campo) || '') === v(campo)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       if (salva) {
         var u = new URLSearchParams();
@@ -159,11 +179,12 @@
     form.addEventListener('input', function () { applica(true); });
     form.addEventListener('submit', function (e) { e.preventDefault(); applica(true); if (d.activeElement) d.activeElement.blur(); nota.scrollIntoView({ block: 'center' }); });
     tutti('.schede a').forEach(function (a) {
-      a.addEventListener('click', function (e) { e.preventDefault(); form.elements.categoria.value = new URL(a.href).searchParams.get('categoria') || ''; applica(true); });
+      a.addEventListener('click', function (e) { e.preventDefault(); form.elements[campo].value = new URL(a.href).searchParams.get(campo) || ''; applica(true); });
     });
     $('#azzera').addEventListener('click', function (e) {
       e.preventDefault(); tutti('input,select', form).forEach(function (c) { c.value = c.name === 'ordine' ? 'nuovi' : ''; }); applica(true);
     });
     applica(false);
+    var attiva = $('.schede a[aria-current]'); if (attiva) linguette.scrollLeft = attiva.offsetLeft - 20;
   }
 })();

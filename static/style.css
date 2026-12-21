@@ -592,3 +592,21 @@ body:has(form.modulo:not(.filtri)) .wa-fisso{display:none}
 .js body:has(.scena) .wa-fisso{opacity:0;visibility:hidden;transition:opacity .25s}
 .js body.oltre:has(.scena) .wa-fisso{opacity:1;visibility:visible}
 .scheda .descrizione{margin-top:24px}
+
+/* ===== Sezioni chieste da Sibi il 21/12: categorie, officina, noleggio, auto usate ===== */
+.voci{display:flex;flex-wrap:wrap;gap:4px 26px;margin:26px 0 0;font:normal clamp(24px,6vw,34px)/1.1 Race,"Arial Narrow",sans-serif;text-transform:uppercase}
+.voci a{color:var(--nero);text-decoration:none;padding:9px 0;border-bottom:2px solid var(--b)}
+.voci a:hover{color:var(--deep)}
+.servizi a{display:grid;gap:4px;padding:18px 0;border-top:1px solid var(--linea);color:var(--nero);text-decoration:none;transition:padding .25s,color .2s}
+.servizi a:last-child{border-bottom:1px solid var(--linea)}
+.servizi a:hover{color:var(--deep);padding-left:14px}
+.servizi strong{font:normal clamp(30px,8vw,50px)/1 Race,"Arial Narrow",sans-serif;text-transform:uppercase}
+.servizi span{color:var(--grigio)}
+.avviso .cta{margin-top:4px}
+.azioni.sotto{margin-top:34px}
+.due-colonne h2{margin-bottom:10px;font-size:32px}
+#prenota{scroll-margin-top:80px}
+.campo input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
+@media (min-width:700px){.servizi a{grid-template-columns:1.2fr 1fr;align-items:baseline;gap:24px}.schede{flex-wrap:wrap;gap:0 24px;overflow:visible}}
+@media (min-width:1024px){.menu,.js .menu{gap:20px}}
+@media (min-width:1024px) and (max-width:1239px){.tel span{display:none}.menu,.js .menu{gap:16px}}
